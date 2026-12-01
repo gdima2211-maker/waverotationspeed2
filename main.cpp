@@ -22,11 +22,34 @@ class $modify(FastWavePlayer, PlayerObject) {
 		bool m_active = false;
 	};
 
+	// If a parent node between the sprite and the PlayerObject is mirrored
+	// (negative scale, used for flipped gravity), rotation of the child is
+	// mirrored too, so we have to invert the offset.
+	float flipSign(CCNode* node) {
+		auto isNeg = [](CCNode* n) {
+			float s = 1.f;
+			if (n->getScaleX() < 0.f) s = -s;
+			if (n->getScaleY() < 0.f) s = -s;
+			return s;
+		};
+		float s = 1.f;
+		bool found = false;
+		for (CCNode* n = node->getParent(); n; n = n->getParent()) {
+			s *= isNeg(n);
+			if (n == this) { found = true; break; }
+		}
+		if (!found) {
+			s = 1.f;
+			if (auto p = node->getParent()) s = isNeg(p);
+		}
+		return s;
+	}
+
 	// Rotates only the icon sprites. The PlayerObject itself (and its hitbox)
 	// is never touched.
 	void setIconOffset(float offset) {
-		if (m_iconSprite) m_iconSprite->setRotation(offset);
-		if (m_iconGlow) m_iconGlow->setRotation(offset);
+		if (m_iconSprite) m_iconSprite->setRotation(offset * flipSign(m_iconSprite));
+		if (m_iconGlow) m_iconGlow->setRotation(offset * flipSign(m_iconGlow));
 	}
 
 	void update(float dt) {

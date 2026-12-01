@@ -8,7 +8,7 @@
 	},
 	"id": "yourname.fast-wave",
 	"name": "Fast Wave Rotation",
-	"version": "v1.0.1",
+	"version": "v1.0.2",
 	"developer": "YourName",
 	"description": "Makes the wave icon turn up and down faster. Visual only, the hitbox is not changed.",
 	"settings": {
